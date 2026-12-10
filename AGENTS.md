@@ -1,0 +1,16 @@
+# Web & Backend Security Standard (Always-On for Web / API)
+
+Apply on every website, web app, HTTP API, auth/session flow, database query, file upload, webhook, payment, or backend task.
+
+## 0. Mandatory Hosting Platform Check
+- Before designing or finalizing security and deploy configuration for any web project, check the prompt or repository config (`vercel.json`, `firebase.json`, `wrangler.toml`, `wrangler.jsonc`) for the target hosting platform.
+- If the target platform is not yet known, **always ask the user which platform they will deploy to (`Firebase`, `Vercel`, `Cloudflare`, or other)** before applying platform-specific rules and skills.
+
+## Core Security Enforcement
+- Always load and follow the full `web-backend-security` skill (`skills/web-backend-security/SKILL.md`) before writing or modifying web/backend code.
+- **AuthN & Sessions**: `Argon2id`/`scrypt`/`bcrypt` password hashing, constant-time secret/HMAC comparisons, `HttpOnly; Secure; SameSite=Lax/Strict` cookies over `localStorage` JWTs for browser apps, session rotation on login, short-lived JWTs with explicit `alg` allowlist and refresh rotation.
+- **AuthZ (BOLA / BFLA / Mass Assignment)**: verify authentication, resource ownership/tenant scope (`WHERE id = $1 AND owner_id = $2`), and role/permission server-side on every route; enforce strict input/output allowlist schemas (never write raw `req.body` to DB).
+- **Injection Defense**: parameterized queries everywhere, strict allowlist maps for dynamic SQL identifiers (`ORDER BY`), strict primitive typing against NoSQL `$`-operators, `execFile` argument arrays instead of shell interpolation, `path.resolve` directory containment.
+- **Browser & Transport**: context-aware output encoding, URL protocol allowlist (`https:`, `http:`, `mailto:`), maintained HTML sanitizer only when rich HTML is required, strict nonce/hash CSP without `'unsafe-inline'`, CSRF protection (never mutate state on `GET`), exact-origin CORS allowlist (never wildcard `*` with credentials and never `*.vercel.app`/`*.pages.dev`/`*.web.app`), plus `HSTS`, `nosniff`, and `frame-ancestors`.
+- **Concurrency, Rate Limiting, SSRF, Uploads & Webhooks**: DB transactions/locks/atomic conditional updates + idempotency keys for money/stock/coupons; proxy-safe rate limits (`HTTP 429`) + payload/pagination/cost caps; DNS-resolved private/metadata IP blocking on outbound fetches; magic-byte validation + UUID names + off-origin storage for uploads; constant-time HMAC + replay checks for webhooks; generic client errors without leaking stack traces or secrets.
+- **Advanced & Platform Hardening**: `Cache-Control: private, no-store` on authenticated responses, Denial-of-Wallet caps, server-session AuthZ for AI tools, plus dedicated **Vercel** (DAL AuthZ beyond middleware, Server Action validation, RSC DTOs, Preview Protection, `images.remotePatterns`, `CRON_SECRET`), **Firebase** (GCP `apiKey` restrictions, strict Firestore/Storage Rules with `affectedKeys()` + Emulator tests, App Check, Custom Claims + `checkRevoked: true`, least-privilege SA + billing kill-switch), and **Cloudflare** (Origin Lock via Tunnel/Per-Hostname mTLS, `Full (Strict)` SSL, `CF-Connecting-IP` trust only behind locked origin, `wrangler secret`, private R2 + short Presigned URLs, D1 `.prepare().bind()`, Google JWKS JWT verification, Cache Bypass + Access + Turnstile).

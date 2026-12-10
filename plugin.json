@@ -1,0 +1,17 @@
+{
+  "name": "web-backend-security",
+  "displayName": "Web & Backend Security",
+  "version": "1.0.0",
+  "description": "Production web and backend security standard: 10 core defense layers, advanced backend hardening, and dedicated Vercel, Firebase, and Cloudflare security checklists with mandatory hosting-platform detection.",
+  "author": {
+    "name": "hdemolish",
+    "url": "https://github.com/hdemolish"
+  },
+  "homepage": "https://github.com/hdemolish/web-backend-security",
+  "repository": "https://github.com/hdemolish/web-backend-security",
+  "suggestedPrompts": [
+    "Audit this web API and auth flow against web-backend-security",
+    "Harden Firestore, Storage, and Cloud Functions security rules for Firebase",
+    "Review my Next.js Server Actions and middleware security for Vercel"
+  ]
+}

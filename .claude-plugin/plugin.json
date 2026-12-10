@@ -1,0 +1,6 @@
+{
+  "name": "web-backend-security",
+  "version": "1.0.0",
+  "description": "Global production web and backend security standard with dedicated Vercel, Firebase, and Cloudflare hardening.",
+  "skills": "./skills"
+}
